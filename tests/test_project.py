@@ -22,6 +22,19 @@ class Project(unittest.TestCase):
     def events(self):
         return [json.loads(line) for line in self.log.path.read_text().splitlines()]
 
+    def test_version_exits_before_workflow_or_log(self):
+        output = io.StringIO()
+        with patch('sys.argv', ['run.py', '--version']), patch.object(run, 'RunLog') as log, \
+                patch.object(run, 'batch_inputs') as inputs, patch.object(run, 'find_inputs') as legacy, \
+                contextlib.redirect_stdout(output), self.assertRaises(SystemExit) as result:
+            run.main()
+        self.assertEqual(result.exception.code, 0)
+        self.assertEqual(output.getvalue().strip(), run.DISPLAY_NAME)
+        self.assertRegex(run.DISPLAY_NAME, r'^Mi Fitness Migrator [0-9]+\.[0-9]+\.[0-9]+$')
+        log.assert_not_called()
+        inputs.assert_not_called()
+        legacy.assert_not_called()
+
     def test_private_text_rejected(self):
         self.log.record('STOP',stage='QR',reason='secret@example.invalid/FakeSession')
         self.assertEqual(self.events()[-1]['reason'],'OTHER')

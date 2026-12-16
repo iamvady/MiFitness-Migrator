@@ -41,6 +41,7 @@ The original tool submitted one historical sleep record. It then read back exact
 | 0.6 | One-record cloud pilot and read-back |
 | 0.6.1 | Responsive QR UI, sign-in in the background, cancellation and a browser option |
 | Developer snapshot | Shared offline runner, VS Code tasks, local redacted events and tests |
+| [0.7.0](VERSIONS.md) | First tagged batch and GPS baseline, English interface, offline version command and research notes |
 
 ## Observed batch result
 

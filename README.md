@@ -1,5 +1,7 @@
 # Mi Fitness Migrator
 
+**[v0.7.0](https://github.com/iamvady/MiFitness-Migrator/tree/v0.7.0)** · [Pinned versions and reproduction](docs/VERSIONS.md) · [Troubleshooting and reverse engineering](docs/RESEARCH.md#when-a-migration-stops)
+
 An independent research project for restoring Mi Fitness history from **Mainland China (`c3`) to Singapore (`sgp2`)** after switching to Mi Fitness Global. It compares Xiaomi exports, checks for duplicates and conflicts, records each live attempt and verifies the result with a separate read.
 
 **Tested successfully on one Xiaomi Smart Band 9 Pro only.** The code checks for specific device registry entries and the same account and source identity. Other models, region pairs and accounts are unverified. **Runtime has not been optimized.** Large histories can take a long time, especially when many small groups need separate network checks.
@@ -21,13 +23,14 @@ These counts cover [selected candidates](docs/DATA.md) from one pair of exports.
 
 ## Start offline
 
-Use a private local checkout and Python 3.12 or newer. The Windows suite was run with Python 3.14. Runtime dependencies are bundled. No account, band, exports or package installation are needed to run the synthetic tests.
+Use a private local checkout and Python 3.12 or newer. The pinned Windows test environment used Python 3.14.11. Runtime dependencies are bundled. No account, band, exports or package installation are needed to run the synthetic tests.
 
 ```powershell
+py -3 -I -S -B -X utf8 run.py --version
 py -3 -I -S -B -X utf8 run.py test
 ```
 
-On Windows, `TEST.cmd` runs the same suite. Expect **143 tests** and `OK`. On Linux or macOS use `python3` in place of `py -3`. The live GPS implementation depends on Windows cryptography. Tk is required for the graphical QR window.
+On Windows, `TEST.cmd` runs the same suite. Expect **144 tests** and `OK`. On Linux or macOS use `python3` in place of `py -3`. The live GPS implementation depends on Windows cryptography. Tk is required for the graphical QR window.
 
 To inspect your own supported exports offline, put the two unopened, original ZIP files in `data/input/` without renaming them. Enter the shared ZIP password only at the local prompt.
 

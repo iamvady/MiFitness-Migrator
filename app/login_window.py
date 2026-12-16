@@ -1,6 +1,7 @@
 """Windows login dialog. Worker threads never perform health requests or access Tk."""
 import queue, threading, time, sys, os, webbrowser
 from urllib.parse import urlsplit
+from project_version import DISPLAY_NAME
 
 def open_account(url):
     p=urlsplit(url)
@@ -39,7 +40,7 @@ def auth_window(login,uid,error_text,stop):
     import tkinter as tk
     import qrcode
     root=tk.Tk()
-    root.title('Mi Fitness SG  •  0.6.1')
+    root.title(f'{DISPLAY_NAME}  •  Singapore')
     root.configure(bg='#f6f7fa')
     root.resizable(False,False)
     width=min(470,root.winfo_screenwidth()-40)

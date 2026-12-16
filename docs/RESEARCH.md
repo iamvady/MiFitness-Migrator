@@ -48,6 +48,37 @@ Reject a speedup if it changes a decision, bypasses a fresh target check, accept
 3. Reproduce the differences with invented records. Include wrong owners, duplicate keys, conflicting content, missing offsets, crossing midnight, interrupted writes and restart. Compare original epochs and normalized content.
 4. Document each proposed family separately. Distinguish static observations, simulated results, independent cloud reads and confirmation in the phone app. Any live experiment needs a separate review and explicit approval from the data owner.
 
+## When a migration stops
+
+Start with the [pinned release](VERSIONS.md) and reproduce the smallest failing case offline. Record the first step that differs. Keep the original exports, all receipts and any uncertain attempts untouched. A fresh checkout is useful for synthetic tests. It cannot recover a missing live reservation.
+
+| Symptom | First place to investigate | Evidence to collect privately |
+|---|---|---|
+| The export pair is rejected | [Data model](DATA.md), [archive reader](../app/migrate.py) and [registry checks](../app/check_global.py) | Archive layout, field types and whether both active identities still agree |
+| A date shifts or a sleep session is held | [Batch policy](BATCH-PLAN.md) and [selection code](../app/batch.py) | Epoch units, explicit offset units, wake-day grouping and interval overlap |
+| A submission has an uncertain result | [Workflow](WORKFLOW.md) and [pilot recovery](PILOT.md) | Existing receipt state and the result of the relevant read-only comparison. Stop before another write |
+| SG returns the workout but the phone cannot display its map | [GPS study](GPS-RESEARCH.md) and [route checks](../app/sg_route.py) | Summary match, attachment availability, independent byte comparison and app build. Check each separately |
+| A newer app or device produces a different record shape | [Evidence register](EVIDENCE.md) and [field reference](../reference/global-contract.json) | A synthetic example of the changed shape, model name and build numbers |
+
+If a read is partial, the account differs or the source is unclear, keep the record on hold. Do not change source IDs, discard a receipt or replay a request to see what happens. A read-only cloud check still requires the owner's account and consent.
+
+### Reverse engineering a different Android APK
+
+For a compatibility investigation, use a local copy of an app build you are authorized to inspect. Keep it outside the repository. Start with the Android app when investigating region selection, cloud serialization or the way a workout appears on the phone.
+
+1. Record the app version, version code, distribution channel and SHA-256 of the package and base APK. If the package has splits, record which ones were present. Compare with the [examined sample](EVIDENCE.md#local-evidence). The installed phone build is a separate observation.
+2. Compare the relevant region mapping and serialized field definitions with [global-contract.json](../reference/global-contract.json). Check field names, value types, units and whether a missing field differs from an explicit zero. For GPS, distinguish the workout summary from its associated file.
+3. Record which findings came from static inspection. Class locations and byte offsets in the original notes apply to that build alone. A field in an APK does not prove that a server accepts it.
+4. Express each difference as a failing synthetic test before changing a parser. Preserve the old fixture alongside the new one. Retain strict checks for unknown builds and ambiguous data.
+
+### When a firmware BIN might help
+
+Consider a **read-only, offline comparison** of a matching firmware `.bin` only if the discrepancy appears in data produced by the band itself. Examples include a changed record layout, an unfamiliar sampling unit or a GPS format that the current reader cannot classify. An app display error alone gives little reason to inspect firmware.
+
+Use only an image you are authorized to examine. Record the exact model, hardware revision when known, firmware build, region and image hash. Compare documented format identifiers, field sizes and units against the app's interpretation and a generated fixture. If the image cannot be matched to the device or the format is unclear, mark the finding inconclusive. No flashing, patching or device changes are needed for this comparison.
+
+Firmware analysis is a proposed research direction. This project has no verified firmware image for the original run. A firmware finding cannot establish cloud acceptance or reconstruct a missing route. Keep APKs, firmware images, proprietary code and personal data out of public reports. Share only version information, concise observations and invented test cases.
+
 ## Reporting a finding
 
 Include the revision, OS, Python version, model name, region codes, command name, sanitized reason code and the smallest synthetic reproduction. Describe expected and observed behavior. Do not post exports, screenshots of the account or login flow, terminal captures, raw logs, health records, GPX files, route pages, signed URLs, cookies, passwords or receipt databases. Git ignore rules only affect untracked files.

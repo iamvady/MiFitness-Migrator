@@ -2,6 +2,8 @@
 
 ## Workspace
 
+Use the [version record](VERSIONS.md) to reproduce the tagged build. The offline `--version` command reports the project version before opening a run log or looking for archives. Keep the release string in [project_version.py](../app/project_version.py) separate from planner and ledger versions. Before tagging a new release, verify the clean package, update the version record and check that the Git tag matches the command output.
+
 Open the folder containing run.py. VS Code tasks use the workspace root as their working directory. The launcher prefers the Windows Python launcher and falls back to python. Windows execution policy changes, administrator privileges and a separate environment are unnecessary for the bundled workflow.
 
 The interpreter flags isolate Python from user site packages and disable bytecode files. The entry point explicitly adds app/ and app/vendor/ to the module search path. Tests use unittest, temporary directories and fake HTTP responses. The offline audit hook blocks common Python socket calls. It is a development guard, not a security sandbox for unknown code.
@@ -14,7 +16,7 @@ py -3 -I -S -B -X utf8 run.py plan
 py -3 -I -S -B -X utf8 run.py plan --resume
 ```
 
-Only the first command is needed for a clean checkout. Expect 143 tests. Planner version 5 rejects older plaintext checkpoints after stricter CSV, timestamp, registry and JSON checks. Preserve prior checkpoints separately.
+Only the first command is needed for a clean checkout. Expect 144 tests. Planner version 5 rejects older plaintext checkpoints after stricter CSV, timestamp, registry and JSON checks. Preserve prior checkpoints separately.
 
 The new commands read data/input/. Use the batch command for an offline preview. The compare, import, metrics and finish commands contact SG. Recovery and the route commands contact China and SG. Full recovery mode can create private, unencrypted GPS files under data/routes/. The program prompts locally for the ZIP password on each run and keeps it in memory only.
 
@@ -32,7 +34,7 @@ Use the last command only when you accept a local plaintext health database. The
 | test_migrate.py | Synthetic export ingestion, conflicts, malformed rows, resumable simulation, draft checks |
 | test_cloud.py | Fake SG responses, wrong owners, redirects, conflicts, failures and exact read-back |
 | test_login.py | Worker lifecycle, stale replies, QR cancellation and a mocked Tk interface |
-| test_project.py | Private log filtering, input discovery, offline guard, cancellation, double-run and ambiguous acknowledgement |
+| test_project.py | Offline version reporting, private log filtering, input discovery, offline guard, cancellation, double-run and ambiguous acknowledgement |
 
 A test simulating a POST produces no external request. No automated test requires an account. Exit codes for the runner are 0 for success, 1 for failed tests, 2 for a stop or cancellation, and 3 for an unresolved live outcome. The console remains open after a CMD launcher completes.
 

@@ -1,5 +1,7 @@
 # Evidence register
 
+See the [pinned version record](VERSIONS.md) for reproduction and the [research checklist](RESEARCH.md#when-a-migration-stops) for investigating newer builds.
+
 ## Local evidence
 
 The owner supplied a Global Android bundle, two encrypted data exports and the result of one live upload. This handoff includes no APK or health files. The inspected build was Mi Fitness Global 3.60.0i, version code 360000. The archive held a base APK and 33 splits. Static analysis does not authenticate the publisher signature or identify the actual version on a separate phone.
@@ -44,6 +46,6 @@ The activity reader in [mifit 0.4.0](https://pypi.org/project/mifit/0.4.0/) rela
 
 The bundled subset now includes unmodified `mifit/fds/ids.py`, `binary.py` and `layouts.py` from the pinned [mifit 0.4.0 wheel](https://pypi.org/project/mifit/0.4.0/), with an empty local package initializer. The wheel digest and original license notices are preserved. The local reader implements a restricted signed download lookup and uses Windows CNG to decrypt in memory. The supported GPS layouts are version 2 for protocol types 22 and 23. Synthetic fixtures cover byte order, header binding, segment breaks, invalid positions, projection and GPX serialization.
 
-[Xiaomi's route navigation instructions](https://www.mi.com/global/support/faq/details/KA-741723/) describe opening GPX or KML files for navigation on supported devices. They provide no procedure for linking a file to an existing historical workout. The migration does not upload a file or replace a workout summary.
+[Xiaomi's route navigation instructions](https://www.mi.com/global/support/faq/details/KA-741723/) describe opening GPX or KML files for navigation on supported devices. They provide no procedure for linking a file to an existing historical workout. The separate attachment workflow uploaded seven original GPS files while preserving the existing workout summaries. The GPX viewer and export path operate locally.
 
 See [Historical workout GPS on Global](GPS-RESEARCH.md) for the separately examined upload and retrieval paths, offline codec checks and remaining uncertainties.

@@ -12,6 +12,7 @@ from types import SimpleNamespace
 ROOT=Path(__file__).resolve().parent
 APP=ROOT/'app'
 sys.path[:0]=[str(APP),str(APP/'vendor')]
+from project_version import DISPLAY_NAME
 from runlog import RunLog
 import check_global as c
 
@@ -79,6 +80,7 @@ def plan(root,paths,log,resume):
 
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--version',action='version',version=DISPLAY_NAME)
     parser.add_argument('mode',choices=['route','routes','recover','finish','remainder','test','plan','batch','compare','import','metrics','pilot'],default='test',nargs='?')
     parser.add_argument('--resume',action='store_true',help='Keep a private plaintext SQLite database for offline planning')
     parser.add_argument('--simulate',action='store_true')

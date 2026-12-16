@@ -1,4 +1,4 @@
-"""Mi Fitness 0.6.1. One user-approved sleep session. No background sync."""
+"""Historical cloud pilot. One user-approved sleep session. No background sync."""
 import sys, os, time, json, getpass, uuid, logging
 from pathlib import Path
 from urllib.parse import urlsplit
@@ -9,6 +9,7 @@ import check_global as c
 from check_global import require, Stop
 import requests, qrcode
 from login_window import auth_window
+from project_version import DISPLAY_NAME
 from mifit.auth import qr
 from mifit.transport import Transport
 from mifit import crypto
@@ -223,7 +224,7 @@ def local_state():
 def main(paths,log):
     logging.disable(logging.CRITICAL)
     stage='ZIP'
-    print('Mi Fitness 0.6.1  •  LIVE UPLOAD OF ONE SLEEP SESSION TO XIAOMI SG')
+    print(f'{DISPLAY_NAME}  •  LIVE UPLOAD OF ONE SLEEP SESSION TO XIAOMI SG')
     try:
         require(sys.stdin.isatty() and sys.stdout.isatty(),'LOCAL_CONSOLE')
         cn,sg=paths
