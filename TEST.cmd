@@ -1,0 +1,16 @@
+@echo off
+setlocal
+cd /d "%~dp0"
+py -3 -I -S -c "import sys;sys.exit(sys.version_info < (3,10))" >nul 2>nul
+if not errorlevel 1 (
+    py -3 -I -S -B -X utf8 run.py test
+    goto finish
+)
+python -I -S -c "import sys;sys.exit(sys.version_info < (3,10))" >nul 2>nul
+if not errorlevel 1 (
+    python -I -S -B -X utf8 run.py test
+    goto finish
+)
+echo Can Python 3.10 tro len. Khuyen dung 3.12 tro len.
+:finish
+pause

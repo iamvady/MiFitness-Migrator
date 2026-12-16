@@ -1,0 +1,237 @@
+{
+  "Lcom/xiaomi/fit/fitness/persist/dailyreport/bean/AggregateFitnessData;": {
+    "key": {
+      "serialized_name": "key",
+      "type": "Ljava/lang/String;",
+      "nullable_annotation": false
+    },
+    "sid": {
+      "serialized_name": "sid",
+      "type": "Ljava/lang/String;",
+      "nullable_annotation": true
+    },
+    "sidList": {
+      "serialized_name": "source_sid_list",
+      "type": "Ljava/util/List;",
+      "nullable_annotation": true
+    },
+    "tag": {
+      "serialized_name": "tag",
+      "type": "Ljava/lang/String;",
+      "nullable_annotation": false
+    },
+    "time": {
+      "serialized_name": "time",
+      "type": "J",
+      "nullable_annotation": false
+    },
+    "value": {
+      "serialized_name": "value",
+      "type": "Ljava/lang/String;",
+      "nullable_annotation": false
+    },
+    "zoneName": {
+      "serialized_name": "zone_name",
+      "type": "Ljava/lang/String;",
+      "nullable_annotation": true
+    },
+    "zoneOffset": {
+      "serialized_name": "zone_offset",
+      "type": "I",
+      "nullable_annotation": false
+    }
+  },
+  "Lcom/xiaomi/fit/fitness/persist/dailyreport/bean/AggregateRequestBody;": {
+    "dataList": {
+      "serialized_name": "data_list",
+      "type": "Ljava/util/List;",
+      "nullable_annotation": false
+    },
+    "phoneId": {
+      "serialized_name": "phone_id",
+      "type": "Ljava/lang/String;",
+      "nullable_annotation": false
+    }
+  },
+  "Lcom/xiaomi/fit/fitness/persist/server/data/DataBooleanResult;": {
+    "result": {
+      "serialized_name": "result",
+      "type": "Z",
+      "nullable_annotation": false
+    }
+  },
+  "Lcom/xiaomi/fit/fitness/persist/server/data/FitnessDataModel;": {
+    "endTime": {
+      "serialized_name": "endTime",
+      "type": "Ljava/lang/Long;",
+      "nullable_annotation": true
+    },
+    "isDeleted": {
+      "serialized_name": "deleted",
+      "type": "Ljava/lang/Boolean;",
+      "nullable_annotation": true
+    },
+    "key": {
+      "serialized_name": "key",
+      "type": "Ljava/lang/String;",
+      "nullable_annotation": false
+    },
+    "sid": {
+      "serialized_name": "sid",
+      "type": "Ljava/lang/String;",
+      "nullable_annotation": false
+    },
+    "time": {
+      "serialized_name": "time",
+      "type": "J",
+      "nullable_annotation": false
+    },
+    "value": {
+      "serialized_name": "value",
+      "type": "Ljava/lang/String;",
+      "nullable_annotation": true
+    },
+    "zoneName": {
+      "serialized_name": "zone_name",
+      "type": "Ljava/lang/String;",
+      "nullable_annotation": true
+    },
+    "zoneOffsetInSec": {
+      "serialized_name": "zone_offset",
+      "type": "Ljava/lang/Integer;",
+      "nullable_annotation": true
+    }
+  },
+  "Lcom/xiaomi/fit/fitness/persist/server/data/SportReportModel;": {
+    "antiCheckResult": {
+      "serialized_name": "cheat_info",
+      "type": "Ljava/lang/String;",
+      "nullable_annotation": true
+    },
+    "category": {
+      "serialized_name": "category",
+      "type": "Ljava/lang/String;",
+      "nullable_annotation": true
+    },
+    "isDeleted": {
+      "serialized_name": "deleted",
+      "type": "Ljava/lang/Boolean;",
+      "nullable_annotation": true
+    },
+    "key": {
+      "serialized_name": "key",
+      "type": "Ljava/lang/String;",
+      "nullable_annotation": false
+    },
+    "sid": {
+      "serialized_name": "sid",
+      "type": "Ljava/lang/String;",
+      "nullable_annotation": false
+    },
+    "time": {
+      "serialized_name": "time",
+      "type": "J",
+      "nullable_annotation": false
+    },
+    "value": {
+      "serialized_name": "value",
+      "type": "Ljava/lang/String;",
+      "nullable_annotation": true
+    },
+    "zoneName": {
+      "serialized_name": "zone_name",
+      "type": "Ljava/lang/String;",
+      "nullable_annotation": true
+    },
+    "zoneOffsetInSec": {
+      "serialized_name": "zone_offset",
+      "type": "Ljava/lang/Integer;",
+      "nullable_annotation": true
+    }
+  },
+  "Lcom/xiaomi/fit/fitness/persist/server/data/UploadFitnessDataParam;": {
+    "dataList": {
+      "serialized_name": "data_list",
+      "type": "Ljava/util/List;",
+      "nullable_annotation": false
+    },
+    "phoneId": {
+      "serialized_name": "phone_id",
+      "type": "Ljava/lang/String;",
+      "nullable_annotation": false
+    }
+  },
+  "Lcom/xiaomi/fit/fitness/persist/server/data/UploadSportReportParam;": {
+    "phoneId": {
+      "serialized_name": "phone_id",
+      "type": "Ljava/lang/String;",
+      "nullable_annotation": false
+    },
+    "sportList": {
+      "serialized_name": "sport_records",
+      "type": "Ljava/util/List;",
+      "nullable_annotation": false
+    }
+  },
+  "Lcom/xiaomi/fit/fitness/persist/server/service/FitnessApiService;": {
+    "base": {
+      "host": "https://hlth.io.mi.com/",
+      "path": "app/v1/"
+    },
+    "operations": {
+      "getAggregatedDataByTime": {
+        "method_idx": 11252,
+        "path": "data/get_aggregated_fitness_data_by_time",
+        "parameter": "data"
+      },
+      "getFitnessDataByTime": {
+        "method_idx": 11256,
+        "path": "data/get_fitness_data_by_time",
+        "parameter": "data"
+      },
+      "getSportRecordsByTime": {
+        "method_idx": 11271,
+        "path": "data/get_sport_records_by_time",
+        "parameter": "data"
+      },
+      "upAggregatedData": {
+        "method_idx": 11283,
+        "path": "data/up_aggregated_fitness_data",
+        "parameter": "data"
+      },
+      "uploadFitnessData": {
+        "method_idx": 11285,
+        "path": "data/up_fitness_data",
+        "parameter": "data"
+      },
+      "uploadSportRecord": {
+        "method_idx": 11287,
+        "path": "data/up_sport_records",
+        "parameter": "data"
+      }
+    }
+  },
+  "Lcom/xiaomi/fit/fitness/persist/server/service/HealthKitApiService;": {
+    "base": {
+      "host": "https://hlth.io.mi.com/",
+      "path": "healthkit/v1/"
+    },
+    "operations": {
+      "updateFitnessData": {
+        "method_idx": 11310,
+        "path": "fitnessDatas",
+        "parameter": "data"
+      },
+      "updateSportRecords": {
+        "method_idx": 11311,
+        "path": "sportRecords",
+        "parameter": "data"
+      },
+      "uploadAggregatedData": {
+        "method_idx": 11312,
+        "path": "aggregateDatas",
+        "parameter": "data"
+      }
+    }
+  }
+}

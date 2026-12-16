@@ -1,0 +1,5 @@
+{
+  "python.analysis.extraPaths": ["./app", "./app/vendor", "./tests"],
+  "search.exclude": {"**/data/**":true, "**/private/**":true, "**/logs/**":true, "**/app/vendor/**":true, "**/*.zip":true},
+  "files.watcherExclude": {"**/data/**":true, "**/private/**":true, "**/logs/**":true}
+}
