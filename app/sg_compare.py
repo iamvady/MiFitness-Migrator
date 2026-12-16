@@ -170,11 +170,11 @@ def compare(selection, api, history, log):
         else:
             conflicts += 1
         if i % 10 == 0:
-            print('Đã kiểm tra SG', i, '/', len(selection.plans),flush=True)
+            print('SG checks completed', i, '/', len(selection.plans),flush=True)
     c.require(history.keys() <= seen, 'BATCH_SCOPE')
     log.record('SG_READY',eligible=len(remaining),already_present=exact,conflict=conflicts,
                unresolved=unresolved,verified=verified)
-    print('Đã thấy phiên thử nghiệm trên SG. Đã có thêm',exact,'• xác minh lại',verified,
-          '• xung đột',conflicts,'• chưa rõ',unresolved,'• đủ điều kiện',len(remaining))
+    print('Pilot found on SG. Additional sessions already present',exact,'• verified again',verified,
+          '• conflicts',conflicts,'• unresolved',unresolved,'• eligible',len(remaining))
     c.require(not unresolved, 'PREVIOUS_ATTEMPT')
     return remaining

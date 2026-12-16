@@ -80,12 +80,12 @@ def post_once(api,payload):
 
 def approval(plan,rows,sample):
     days = [c.day(r.ts) for r in rows]
-    print('Singapore sgp2 • lịch sử bài tập UTC+7 • từ',min(days),'đến',max(days))
-    print('Tối đa',len(rows),'buổi • ngoài phạm vi',plan.stats['sport']['total']-len(rows),
-          '• thiếu múi giờ trong lô 0 • chỉ tóm tắt, không tải lộ trình GPS.')
-    print('Không có cách hoàn tác đã kiểm chứng.')
-    phrase = 'TAP MAU 1' if sample else 'TAP '+str(len(rows))
-    c.require(input('Gõ '+phrase+' để ghi thật, Enter để dừng: ').strip()==phrase,'CANCELLED')
+    print('Singapore sgp2 • workout history • UTC+7 • from',min(days),'to',max(days))
+    print('Up to',len(rows),'workouts • excluded',plan.stats['sport']['total']-len(rows),
+          '• all time zones known • summaries only. GPS files are excluded.')
+    print('There is no verified rollback.')
+    phrase = 'WORKOUT SAMPLE 1' if sample else 'WORKOUT '+str(len(rows))
+    c.require(input('Type '+phrase+' to upload to SG or press Enter to cancel: ').strip()==phrase,'CANCELLED')
     return c.m.digest(c.m.canonical(['sgp2',plan.pair,'workouts',sample,[r.key for r in rows]]))
 
 
@@ -156,8 +156,8 @@ def scan(plan,api,db,log):
             pending.append(r)
     c.require(not previous,'BATCH_SCOPE')
     log.record('SPORT_READY',eligible=len(pending),already_present=exact,conflict=conflicts)
-    print('Lịch sử bài tập • đã có',exact,'• xung đột',conflicts,
-          '• có thể nhập',len(pending),flush=True)
+    print('Workout history • already present',exact,'• conflicts',conflicts,
+          '• eligible for upload',len(pending),flush=True)
     return pending,qualified
 
 
@@ -170,11 +170,11 @@ def migrate(plan,api,db,log):
         approved = approval(plan,[sample],True)
         c.require(save_one(plan,sample,api,db,log,approved,client,True),'CONFLICT')
         log.record('SPORT_SAMPLE',verified=1)
-        print('SG đã khớp bài tập mẫu. Kiểm tra lịch sử trong ứng dụng vào ngày',c.day(sample.ts))
+        print('Sample workout verified on SG. Check the app history for',c.day(sample.ts))
     if pending:
         log.record('BULK_PROMPT',eligible=len(pending))
         approved = approval(plan,pending,False)
         for i,r in enumerate(pending,1):
             save_one(plan,r,api,db,log,approved,client,False)
-            print('Đã kiểm tra bài tập',i,'/',len(pending),flush=True)
+            print('Workouts checked',i,'/',len(pending),flush=True)
     log.record('SPORT_DONE')

@@ -16,7 +16,7 @@ py -3 -I -S -B -X utf8 run.py plan --resume
 
 Only the first command is needed for a clean checkout. Expect 143 tests. Planner version 5 rejects older plaintext checkpoints after stricter CSV, timestamp, registry and JSON checks. Preserve prior checkpoints separately.
 
-The new commands read data/input/. Use the batch command for an offline preview. The compare, import, metrics and finish commands contact SG. Recovery contacts China and SG. Its full mode can create private, unencrypted GPS files under data/routes/. The program prompts locally for the ZIP password on each run and keeps it in memory only.
+The new commands read data/input/. Use the batch command for an offline preview. The compare, import, metrics and finish commands contact SG. Recovery and the route commands contact China and SG. Full recovery mode can create private, unencrypted GPS files under data/routes/. The program prompts locally for the ZIP password on each run and keeps it in memory only.
 
 Use the last command only when you accept a local plaintext health database. The database fingerprints include both archive files and the planner version. Changing the input pair requires a new offline database. Preserve previous state privately. Do not change or remove any live receipt.
 
@@ -38,12 +38,14 @@ A test simulating a POST produces no external request. No automated test require
 
 ## Privacy and distribution
 
-- Keep the repository local until its contents have been reviewed. Git ignore rules and VS Code exclusions do not prevent third-party software from reading files. Avoid a synced workspace.
+- Review every staged file before publishing a commit. Git ignore rules and VS Code exclusions do not prevent third-party software from reading files. Avoid a synced workspace.
 - Never place exports, APKs, route downloads, log files, SQLite databases or secrets in a release. Do not compress the whole live workspace. Use the provided source packager from a clean checkout.
-- For a local history, initialize Git only in this extracted folder if desired. Review the staged files before any commit. The ZIP contains no Git history and configures no remote.
+- The source packager works on the files in the checkout, including any untracked files matching its allowlist. The ZIP contains no Git history and configures no remote.
 - The launchers use the bundled runtime modules. Refresh dependencies only after reviewing compatibility and preserving notices. The source archive contains no package installation task.
 - To create a distribution from reviewed sources, run `py -3 -I -S -B tools/package.py`. It selects known source folders, excludes runtime state and verifies ZIP integrity. Always review project files for embedded secrets too. Extract to an empty path, then run the offline suite.
 
 ## Known limitations
+
+Read the [research notes](RESEARCH.md) for hardware compatibility, verification boundaries and performance experiments.
 
 The original combined project was tested with Python 3.12 on Linux. The revised suite passed on Windows with Python 3.14. The new Windows sleep workflow completed in an interactive console. The owner ran the preceding 0.6.1 build on Windows. The new CMD wrappers, installed Windows interpreter, actual phone UI and Xiaomi services were not exercised together in this packaging run. Tk is required for the graphical QR window. The fallback terminal can display the QR itself. Keep screenshots private.

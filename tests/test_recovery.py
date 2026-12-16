@@ -68,7 +68,7 @@ class Manual(unittest.TestCase):
             return rec.reconcile(self.api,self.db,self.plan,self.log,review=review)
 
     def test_manual_scope_and_restart(self):
-        self.assertEqual(self.run_case('GUI MOI 100'),0)
+        self.assertEqual(self.run_case('RECOVER 100'),0)
         self.assertEqual(self.run_case(),0)
         self.assertEqual(self.fake.posts,4)
         self.assertEqual(self.db.execute('SELECT count(*),count(distinct tx) FROM manual').fetchone(),(100,4))
@@ -85,7 +85,7 @@ class Manual(unittest.TestCase):
             self.run_case('')
         self.api.session = t.session()
         with self.assertRaises(t.c.Stop):
-            self.run_case('GUI MOI 100')
+            self.run_case('RECOVER 100')
         self.assertFalse(self.fake.posts)
 
     def test_missing_receipt_store_is_not_complete(self):
@@ -107,30 +107,30 @@ class Manual(unittest.TestCase):
                 result[self.plan.rows[2].key]='exact'
             return result
         with patch.object(self.api,'check',side_effect=check):
-            self.assertEqual(self.run_case('GUI MOI 99'),1)
+            self.assertEqual(self.run_case('RECOVER 99'),1)
         self.assertEqual(self.fake.posts,4)
 
     def test_partial_then_separate_approval(self):
         self.fake.partial = True
         with self.assertRaises(t.c.Stop):
-            self.run_case('GUI MOI 100')
+            self.run_case('RECOVER 100')
         self.assertEqual(self.run_case(review=True),99)
         self.fake.partial = False
-        self.assertEqual(self.run_case('GUI MOI 75'),24)
+        self.assertEqual(self.run_case('RECOVER 75'),24)
         self.assertEqual(self.run_case(),24)
         self.assertEqual(self.fake.posts,4)
 
     def test_interruption_after_manual_receipt(self):
         with patch.object(points,'post',side_effect=KeyboardInterrupt),self.assertRaises(KeyboardInterrupt):
-            self.run_case('GUI MOI 100')
+            self.run_case('RECOVER 100')
         with self.assertRaises(t.c.Stop):
-            self.run_case('GUI MOI 100')
+            self.run_case('RECOVER 100')
         self.assertFalse(self.fake.posts)
         self.assertEqual(self.db.execute("SELECT count(*) FROM manual").fetchone(),(25,))
 
     def test_bad_page_no_reservation(self):
         with patch.object(self.api,'check',side_effect=t.c.Stop('PARTIAL_READ')),self.assertRaises(t.c.Stop):
-            self.run_case('GUI MOI 100')
+            self.run_case('RECOVER 100')
         self.assertEqual(self.db.execute('SELECT count(*) FROM manual').fetchone(),(0,))
         self.assertFalse(self.fake.posts)
 
@@ -174,6 +174,10 @@ class GPS(unittest.TestCase):
             routes.export(folder,[(t.c.day(T),segments)])
             html = (folder/'index.html').read_text(encoding='utf-8')
             self.assertIn("connect-src 'none'",html)
+            self.assertIn('<html lang="en">',html)
+            self.assertIn(f'Workout 01 · {t.c.day(T):%Y-%m-%d}</option>',html)
+            self.assertIn('Download GPX',html)
+            self.assertIn('aria-label="GPS route diagram"',html)
             self.assertNotIn('https://',html)
             self.assertEqual((folder/'route-01.gpx').read_bytes().count(b'<trkpt '),4)
             with self.assertRaises(FileExistsError):

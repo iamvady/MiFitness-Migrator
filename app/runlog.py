@@ -64,7 +64,7 @@ class RunLog:
             self.stream.write(json.dumps(row,separators=(',',':'))+'\n')
             self.stream.flush()
         except OSError:
-            if not self.failed:print('Không ghi được nhật ký. Giữ nguyên tệp khóa.')
+            if not self.failed:print('Could not write to the log. Keep the lock file.')
             self.failed=True
 
     def close(self):

@@ -74,14 +74,14 @@ class TestMetrics(unittest.TestCase):
             return x.execute(self.api,db,self.plan,self.log)
 
     def test_exact_sample_then_batch_then_restart(self):
-        self.assertEqual(self.execute('MAU 1','NHAP 2'),0)
+        self.assertEqual(self.execute('SAMPLE 1','IMPORT 2'),0)
         self.assertEqual(self.execute(),0)
         self.assertEqual(self.fake.posts,2)
 
     def test_partial_crash_reconcile_no_retry(self):
         self.fake.partial = True
         with self.assertRaises(t.c.Stop):
-            self.execute('MAU 1','NHAP 2')
+            self.execute('SAMPLE 1','IMPORT 2')
         with self.assertRaises(t.c.Stop):
             self.execute()
         self.assertEqual(self.fake.posts,2)
@@ -93,10 +93,10 @@ class TestMetrics(unittest.TestCase):
     def test_timeout_after_success_does_not_continue(self):
         self.fake.fault = True
         with self.assertRaises(t.c.Stop):
-            self.execute('MAU 1','NHAP 2')
+            self.execute('SAMPLE 1','IMPORT 2')
         self.assertEqual(self.fake.posts,1)
         self.fake.fault = False
-        self.execute('NHAP 2')
+        self.execute('IMPORT 2')
         self.assertEqual(self.fake.posts,2)
 
     def test_wrong_account_and_shape(self):
@@ -111,21 +111,21 @@ class TestMetrics(unittest.TestCase):
     def test_conflicting_offset_stops_after_sample(self):
         self.fake.bad_offset = True
         with self.assertRaises(t.c.Stop):
-            self.execute('MAU 1')
+            self.execute('SAMPLE 1')
         self.assertEqual(self.fake.posts,1)
 
     def test_cancel_bulk_after_qualification(self):
         with self.assertRaises(t.c.Stop):
-            self.execute('MAU 1','')
+            self.execute('SAMPLE 1','')
         self.assertEqual(self.fake.posts,1)
-        self.assertEqual(self.execute('NHAP 2'),0)
+        self.assertEqual(self.execute('IMPORT 2'),0)
         self.assertEqual(self.fake.posts,2)
 
     def test_multiple_families_no_duplicate(self):
         other = record(metric(T-100,'steps',q=None))
         self.plan.rows.append(other)
         self.fake.rows.append(('heart_rate',self.plan.rows[-2].ts,'other',json.loads(self.plan.rows[-2].raw)))
-        self.assertEqual(self.execute('MAU 2','NHAP 2'),0)
+        self.assertEqual(self.execute('SAMPLE 2','IMPORT 2'),0)
         self.assertEqual(self.fake.posts,3)
         self.assertEqual(sum(k=='heart_rate' for k,_,_,_ in self.fake.rows),3)
 
@@ -135,7 +135,7 @@ class TestMetrics(unittest.TestCase):
         self.assertEqual([len(g) for g in x.groups(rows)],[1,50,50,1])
         self.api.used = x.MAX_READS
         with self.assertRaises(t.c.Stop):
-            self.execute('MAU 1')
+            self.execute('SAMPLE 1')
         self.assertEqual(self.fake.posts,0)
 
     def test_sleep_reservation_blocks_metrics(self):
@@ -165,7 +165,7 @@ class TestMetrics(unittest.TestCase):
     def test_incomplete_reconciliation_never_submits(self):
         self.fake.partial = True
         with self.assertRaises(t.c.Stop):
-            self.execute('MAU 1','NHAP 2')
+            self.execute('SAMPLE 1','IMPORT 2')
         posts = self.fake.posts
         with self.assertRaises(t.c.Stop):
             self.execute()
@@ -179,7 +179,7 @@ class TestMetrics(unittest.TestCase):
                 return 'SIZE'
             return original(api,body)
         with patch.object(x,'post',side_effect=reject), self.assertRaises(t.c.Stop):
-            self.execute('MAU 1','NHAP 2')
+            self.execute('SAMPLE 1','IMPORT 2')
         self.log.record.assert_any_call('REQUEST_STOP',reason='BODY_SIZE')
         with batch_ledger.exclusive('test.sqlite') as db:
             _,_,pending = x.review_receipts(self.api,db,self.plan,self.log)
@@ -191,10 +191,10 @@ class TestMetrics(unittest.TestCase):
     def test_isolation_excludes_every_reserved_key(self):
         self.fake.partial = True
         with self.assertRaises(t.c.Stop):
-            self.execute('MAU 1','NHAP 2')
+            self.execute('SAMPLE 1','IMPORT 2')
         last = record(metric(T-100,q=None))
         self.plan.rows.append(last)
-        with batch_ledger.exclusive('test.sqlite') as db, patch('builtins.input',return_value='NHAP 1'):
+        with batch_ledger.exclusive('test.sqlite') as db, patch('builtins.input',return_value='IMPORT 1'):
             self.assertEqual(x.execute(self.api,db,self.plan,self.log,isolate=True),3)
             history = x.receipts(db,self.plan)
         self.assertEqual(history[self.plan.rows[2].key][1],'reserved')
@@ -205,7 +205,7 @@ class TestMetrics(unittest.TestCase):
     def test_isolation_cannot_bypass_failed_sample(self):
         self.fake.bad_offset = True
         with self.assertRaises(t.c.Stop):
-            self.execute('MAU 1')
+            self.execute('SAMPLE 1')
         with batch_ledger.exclusive('test.sqlite') as db, self.assertRaises(t.c.Stop):
             x.execute(self.api,db,self.plan,self.log,isolate=True)
         self.assertEqual(self.fake.posts,1)

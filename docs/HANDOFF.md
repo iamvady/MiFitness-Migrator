@@ -2,7 +2,7 @@
 
 ## Status on 16 December 2026
 
-See [recovery verification](#recovery-verification) for the latest SG totals and local GPS results. The earlier sections document successive stages.
+See [recovery verification](#recovery-verification) for the latest SG totals and local GPS results. The earlier sections document successive stages. See [research notes](RESEARCH.md) for limitations and future performance work.
 
 ## Pilot evidence
 
@@ -95,6 +95,6 @@ All six remaining attachments matched independent SG downloads after approval. I
 
 ## Current implementation
 
-The [batch workflow](BATCH-PLAN.md) now has offline simulation, a separate SG comparison and an interactive sleep import and a separately authorized numeric sample and group workflow. Synthetic tests cover the prior pilot, conflicts, separate-process locking, partial results, recovery and exact read-back. Real sleep uploads require the local owner to approve the displayed scope each time. The old pilot command remains unchanged. Earlier implementation notes describe the original handoff.
+The [batch workflow](BATCH-PLAN.md) now has offline simulation, a separate SG comparison and an interactive sleep import and a separately authorized numeric sample and group workflow. Synthetic tests cover the prior pilot, conflicts, separate-process locking, partial results, recovery and exact read-back. Real sleep uploads require the local owner to approve the displayed scope each time. The pilot mode still requires explicit confirmation. Its launcher is now named `PILOT.cmd`. Earlier implementation notes describe the original handoff.
 
 Keep metrics without verified time evidence and aggregate writes on hold. Keep the original GPS pilot receipt and all six subsequent attachment receipts in sg-gps.sqlite. Expanding live eligibility requires independent per-family verification. The documented scope is direct Mi Fitness restoration.

@@ -11,6 +11,6 @@ if not errorlevel 1 (
     python -I -S -B -X utf8 run.py plan
     goto finish
 )
-echo Can Python 3.10 tro len. Khuyen dung 3.12 tro len.
+echo Python 3.10 or later is required. Python 3.12 or later is recommended.
 :finish
 pause

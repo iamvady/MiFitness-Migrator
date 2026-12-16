@@ -21,12 +21,12 @@ def history(db, selection):
 
 
 def approve(plans, selection):
-    print('Đích Singapore sgp2 • chỉ phiên ngủ UTC+7 • từ', c.day(plans[0]['b']),
-          'đến', c.day(plans[-1]['b']), '• tối đa', len(plans), 'phiên')
-    print('Loại trừ',selection.total-len(plans),'ứng viên, gồm',selection.missing,
-          'thiếu bằng chứng múi giờ. Không có cách hoàn tác đã kiểm chứng.')
-    phrase = 'NHAP '+str(len(plans))
-    c.require(input('Gõ '+phrase+' để ghi thật, Enter để dừng: ').strip() == phrase, 'CANCELLED')
+    print('Singapore sgp2 • sleep sessions only • UTC+7 • from', c.day(plans[0]['b']),
+          'to', c.day(plans[-1]['b']), '• up to', len(plans), 'sessions')
+    print('Excluding',selection.total-len(plans),'candidates, including',selection.missing,
+          'with no time zone evidence. There is no verified rollback.')
+    phrase = 'IMPORT '+str(len(plans))
+    c.require(input('Type '+phrase+' to upload to SG or press Enter to cancel: ').strip() == phrase, 'CANCELLED')
     return c.m.digest(c.m.canonical(['sgp2','sleep',selection.fingerprint,
                                     [(identity(p),p['content']) for p in plans]]))
 
@@ -71,26 +71,26 @@ def transfer(plans, selection, api, db, log):
         with db:
             db.execute("UPDATE attempts SET state='verified' WHERE id=?", (key,))
         log.record('VERIFIED_RAW')
-        print('Đã xác minh trên SG', i, '/', len(plans), flush=True)
+        print('Verified on SG', i, '/', len(plans), flush=True)
         if ack == 'UNCERTAIN':
             return 3
     return 0
 
 
 def main(paths, log, *, write):
-    pwd = getpass.getpass('Mật khẩu hai ZIP gốc (không phải mật khẩu Xiaomi): ').encode()
-    print('Đang kiểm tra toàn bộ hai ZIP ngoại tuyến...',flush=True)
+    pwd = getpass.getpass('Password for both original ZIPs (never enter your Xiaomi password): ').encode()
+    print('Checking both archives offline...',flush=True)
     selection = prepare(paths,pwd)
     del pwd
-    print('Ứng viên', selection.total, '• cần đối chiếu phiên ngủ', len(selection.plans),
-          '• thiếu bằng chứng múi giờ',selection.missing)
-    print('Bổ sung UTC+7 trong kế hoạch',selection.assigned,'• vẫn chỉ ghi phiên ngủ có múi giờ gốc.')
-    print('Giữ lại phiên thử nghiệm, dữ liệu khác, phiên không rõ hoặc trùng lặp.')
+    print('Candidates', selection.total, '• sleep sessions to compare', len(selection.plans),
+          '• missing time zone evidence',selection.missing)
+    print('Planned UTC+7 assignments',selection.assigned,'• sleep uploads require the original time zone.')
+    print('Excluding the pilot, other data types, ambiguous sessions and duplicates.')
     log.record('ZIP_READY', candidates=selection.total, missing_offsets=selection.missing,
                assigned_offsets=selection.assigned)
     with batch_ledger.exclusive('sg-sleep.sqlite') as db:
         previous = history(db,selection)
-        print('Đăng nhập Xiaomi để đọc SG. Chưa có dữ liệu nào được gửi để nhập.')
+        print('Signing in to read SG. No records have been uploaded.')
         log.record('AUTH_START')
         session = cloud.authorize(selection.pilot['uid'])
         log.record('AUTH_OK')

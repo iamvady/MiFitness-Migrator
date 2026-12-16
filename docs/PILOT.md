@@ -2,7 +2,7 @@
 
 ## Live boundary
 
-The historical pilot is complete. Use the offline suite to debug. The legacy pilot command is `GHI-CLOUD.cmd` or `run.py pilot`. It asks for `PILOT`, then the shared archive password and a local Xiaomi login. Once authorized, the application can write **one real sleep record** without a further prompt. There is no automated rollback. Avoid running it while the old release is active.
+The historical pilot is complete. Use the offline suite to debug. The legacy pilot command is `PILOT.cmd` or `run.py pilot`. It asks for `PILOT`, then the shared archive password and a local Xiaomi login. Once authorized, the application can write **one real sleep record** without a further prompt. There is no automated rollback. Avoid running it while the old release is active.
 
 The pilot picks a complete, isolated segment-backed session at least seven days before the last original SG marker. The logic uses a 24-hour maximum duration, a matching wake timestamp and offset evidence for UTC+7. A different pair of ZIPs could select a different record. Never treat the launcher as a harmless login test.
 

@@ -6,7 +6,7 @@ import tempfile
 
 ROOT = Path(__file__).resolve().parents[1]
 FIXED = {
-    'AGENTS.md', 'README.md', 'run.py', 'PLAN.cmd', 'IMPORT.cmd', 'FINISH.cmd', 'METRICS.cmd', 'TEST.cmd', 'GHI-CLOUD.cmd',
+    'AGENTS.md', 'README.md', 'run.py', 'PLAN.cmd', 'IMPORT.cmd', 'FINISH.cmd', 'METRICS.cmd', 'TEST.cmd', 'PILOT.cmd',
     '.gitattributes', '.gitignore', '.vscode/tasks.json', '.vscode/settings.json',
     'private/README.md', 'logs/README.md', 'reference/global-contract.json',
     'tools/package.py'

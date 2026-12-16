@@ -118,7 +118,7 @@ def recover(plan,session,root,log,*,inspect=False):
             c.require(ref not in refs,'BATCH_SCOPE')
             refs[ref] = row
     log.record('GPS_PLAN',sport=len(plan.sport),references=len(refs))
-    print('Bài tập có thông tin tra cứu GPS',len(refs),'/',len(plan.sport),flush=True)
+    print('Workouts with GPS lookup information',len(refs),'/',len(plan.sport),flush=True)
     if not refs:
         return
     with cloud.requests.Session() as http:
@@ -130,7 +130,7 @@ def recover(plan,session,root,log,*,inspect=False):
             return
         files = links(china,valid)
     log.record('GPS_AVAILABLE',available=len(files))
-    print('Tìm thấy tệp GPS có khóa ở China',len(files),flush=True)
+    print('GPS files with keys found in China',len(files),flush=True)
     if inspect:
         return
     decoded = []
@@ -155,14 +155,14 @@ def recover(plan,session,root,log,*,inspect=False):
     if decoded:
         folder = root/'data'/'routes'/datetime.now().strftime('%Y%m%d-%H%M%S')
         routes.export(folder,sorted(decoded,key=lambda pair:pair[0]))
-        print('Mở bản đồ riêng tư tại',folder.relative_to(root)/'index.html')
+        print('Open the private route viewer at',folder.relative_to(root)/'index.html')
     log.record('GPS_DONE',exported=len(decoded),blocked=blocked,download_failed=failed,invalid_gps=invalid)
     failed += blocked+invalid
-    print('Đã xuất GPX',len(decoded),'• chưa đọc được',failed,flush=True)
+    print('GPX files exported',len(decoded),'• unreadable files',failed,flush=True)
 
     with cloud.requests.Session() as http:
         http.trust_env = False
         sg = SingaporeReader(session,http,uid)
         found = links(sg,valid)
         log.record('GPS_SG',references=len(valid),available=len(found))
-        print('SG trả về tệp có khóa cho',len(found),'bài tập. Chưa tải lên GPS.',flush=True)
+        print('SG returned file keys for',len(found),'workouts. No GPS data was uploaded.',flush=True)

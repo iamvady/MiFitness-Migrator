@@ -48,12 +48,12 @@ def auth_window(login,uid,error_text,stop):
         w=tk.Label(root,text=text,bg='#f6f7fa',fg=color,font=font,wraplength=width-28)
         w.pack(pady=3)
         return w
-    label('Đăng nhập Xiaomi',('Segoe UI',15,'bold')).pack_configure(pady=(10,3))
-    label('Mở Cài đặt → Tài khoản Xiaomi → Máy quét trên điện thoại.\nKhi đã sẵn sàng, bấm Tạo mã QR.')
+    label('Sign in to Xiaomi',('Segoe UI',15,'bold')).pack_configure(pady=(10,3))
+    label('On your phone, open Settings → Xiaomi Account → Scanner.\nWhen ready, select Create QR code.')
     canvas=tk.Canvas(root,width=size,height=size,bg='white',highlightthickness=0)
     canvas.pack(pady=4)
-    status=label('Chưa yêu cầu mã.',('Segoe UI',10,'bold'))
-    info=label('Nếu điện thoại báo 70036, chờ 2 phút rồi mới lấy mã mới.')
+    status=label('No code requested yet.',('Segoe UI',10,'bold'))
+    info=label('For error 70036, wait two minutes before requesting a new code.')
     box=tk.Frame(root,bg='#f6f7fa')
     box.pack(pady=4)
     result=[]
@@ -87,46 +87,46 @@ def auth_window(login,uid,error_text,stop):
     def problem(reason):
         nonlocal cooling
         reset()
-        print('Đăng nhập chưa thành công',reason,flush=True)
+        print('Sign-in failed',reason,flush=True)
         if reason=='API_70036':cooling=time.monotonic()+120
         if reason in ('WRONG_ACCOUNT','XIAOMI_EXTRA_CONFIRMATION','LOGIN_DOMAIN'):
             result.append(stop(reason))
             root.destroy()
             return
-        screen('Chưa ghi dữ liệu.\nCó thể tạo mã mới ngay trong cửa sổ này sau khi hết thời gian chờ.')
-        status.configure(text='Đã dừng phiên • '+reason)
-        info.configure(text='Nếu có lỗi 70036, chờ đủ 2 phút trước khi thử lại.')
+        screen('No data was uploaded.\nRequest a new code here after the waiting period.')
+        status.configure(text='Session stopped • '+reason)
+        info.configure(text='For error 70036, wait two full minutes before trying again.')
     def prepare():
         try:open_account('https://account.xiaomi.com/')
         except Exception:
-            status.configure(text='Không mở được trình duyệt.')
+            status.configure(text='Could not open the browser.')
             return
-        status.configure(text='Đăng nhập trên trang Xiaomi, sau đó bấm Dùng web.')
-        info.configure(text='Chỉ dùng trình duyệt riêng. Không gửi đường dẫn hoặc JSON.')
+        status.configure(text='Sign in on the Xiaomi website, then select Use web.')
+        info.configure(text='Use a private browser. Never share links or JSON.')
     def begin(kind):
         nonlocal current,mode
         if current or time.monotonic()<cooling:return
         mode=kind
         for w in (new,web,account):w.configure(state='disabled')
-        screen('Đang xin mã mới từ Xiaomi…')
-        status.configure(text='Đang kết nối…')
-        info.configure(text='Bạn có thể đóng cửa sổ để hủy trước khi đăng nhập xong.')
+        screen('Requesting a new code from Xiaomi…')
+        status.configure(text='Connecting…')
+        info.configure(text='Close this window to cancel before sign-in completes.')
         current=Attempt()
         current.start(login,uid)
     def abandon():
         nonlocal cooling
         if current:
             reset()
-            screen('Đã bỏ mã cũ.\nChờ 2 phút nếu Xiaomi báo lỗi 70036.\nKhông cần mở lại ZIP.')
-            status.configure(text='Đã dừng chờ mã cũ.')
-            info.configure(text='Nếu mã chỉ hết hạn, bấm Tạo mã QR khi đã sẵn sàng.')
+            screen('Code discarded.\nFor error 70036, wait two minutes.\nYou do not need to reopen the ZIPs.')
+            status.configure(text='Stopped waiting for the old code.')
+            info.configure(text='If the code expired, select Create QR code when ready.')
     def tick():
         nonlocal started
         if cooling:
             left=int(cooling-time.monotonic()+0.99)
             for w in (new,web):w.configure(state='disabled' if left>0 or current else 'normal')
-            if left>0:info.configure(text=f'Có thể thử lại sau {left} giây.')
-            elif not current:info.configure(text='Sẵn sàng tạo mã mới.')
+            if left>0:info.configure(text=f'Try again in {left} seconds.')
+            elif not current:info.configure(text='Ready to create a new code.')
         event=current.next() if current else None
         if event:
             action,value,when=event
@@ -136,8 +136,8 @@ def auth_window(login,uid,error_text,stop):
                     if mode=='qr':draw(value)
                     else:
                         open_account(value)
-                        screen('Xác nhận trên trang Xiaomi.\nNếu thấy JSON, hãy đóng tab và bỏ mã này. Không sao chép nội dung.')
-                    info.configure(text='Đang tự chờ Xiaomi. Chỉ cần xác nhận trên điện thoại hoặc web.')
+                        screen('Confirm on the Xiaomi website.\nIf you see JSON, close the tab and discard this code. Do not copy the contents.')
+                    info.configure(text='Waiting for Xiaomi. Confirm on your phone or in the browser.')
                     refresh.configure(state='normal')
                 except Exception:problem('DISPLAY_OR_BROWSER')
             elif action=='error':problem(error_text(value))
@@ -146,7 +146,7 @@ def auth_window(login,uid,error_text,stop):
                 root.destroy()
                 return
         if started is not None:
-            status.configure(text=f'Đã chờ {int(time.monotonic()-started)} giây • Xiaomi quyết định hạn mã')
+            status.configure(text=f'Waited {int(time.monotonic()-started)} seconds • Xiaomi sets the expiry time')
         root.after(100,tick)
     def close():
         if current:current.close()
@@ -156,13 +156,13 @@ def auth_window(login,uid,error_text,stop):
              bg='#1555ba' if primary else '#e2e9f3',fg='white' if primary else '#16263e')
         w.pack(side='left',padx=3)
         return w
-    new=button('Tạo mã QR',lambda:begin('qr'),True)
-    refresh=button('Bỏ mã cũ',abandon)
+    new=button('Create QR code',lambda:begin('qr'),True)
+    refresh=button('Discard code',abandon)
     refresh.configure(state='disabled')
-    account=button('Mở Xiaomi',prepare)
-    web=button('Dùng web',lambda:begin('web'))
-    label('Sau khi đăng nhập, công cụ tự kiểm tra SG và có thể ghi thật 1 phiên ngủ. Đóng cửa sổ để hủy trước khi xác nhận.',color='#88381b').pack_configure(pady=(4,10))
-    screen('Hai ZIP đã được đọc xong.\nMã chỉ được tạo khi bạn sẵn sàng.')
+    account=button('Open Xiaomi',prepare)
+    web=button('Use web',lambda:begin('web'))
+    label('Check the selected command before signing in. The legacy pilot can upload one sleep session automatically. Close this window to cancel.',color='#88381b').pack_configure(pady=(4,10))
+    screen('Both ZIPs have been read.\nCreate a code when you are ready.')
     root.protocol('WM_DELETE_WINDOW',close)
     root.after(100,tick)
     root.mainloop()

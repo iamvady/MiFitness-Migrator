@@ -130,7 +130,7 @@ class PointReader(GetOnly):
                         delay is None or self.reconnects >= 12):
                     raise
                 self.reconnects += 1
-                print('Mất kết nối khi đọc SG. Chờ',delay,'giây để đọc lại, không gửi lại dữ liệu.',flush=True)
+                print('Lost connection while reading SG. Waiting',delay,'seconds before reading again. No uploads will be repeated.',flush=True)
                 time.sleep(delay)
 
     def get(self,url,**kw):
@@ -265,16 +265,16 @@ def transmit(api,db,group,log,body):
 
 def approve(plan,rows,sample):
     counts = Counter(r.metric for r in rows)
-    print('SG sgp2 • dữ liệu đo UTC+7 • từ',c.day(min(r.ts for r in rows)),
-          'đến',c.day(max(r.ts for r in rows)))
+    print('Singapore sgp2 • measurements • UTC+7 • from',c.day(min(r.ts for r in rows)),
+          'to',c.day(max(r.ts for r in rows)))
     for name,n in sorted(counts.items()):
         print(name,n)
-    print('Tối đa',len(rows),'bản ghi • ngoài phạm vi',plan.total-len(rows),
-          '• chưa rõ múi giờ',plan.missing,'• không có cách hoàn tác đã kiểm chứng.')
+    print('Up to',len(rows),'records • excluded',plan.total-len(rows),
+          '• unknown time zones',plan.missing,'• no verified rollback.')
     if sample:
-        print('Mỗi loại chỉ thử một bản ghi. Phải đọc lại đúng trước khi cho phép nhập theo lô.')
-    phrase = ('MAU ' if sample else 'NHAP ')+str(len(rows))
-    c.require(input('Gõ '+phrase+' để ghi thật, Enter để hủy: ').strip()==phrase,'CANCELLED')
+        print('One sample per type. Each must match a fresh SG read before batch uploads can start.')
+    phrase = ('SAMPLE ' if sample else 'IMPORT ')+str(len(rows))
+    c.require(input('Type '+phrase+' to upload to SG or press Enter to cancel: ').strip()==phrase,'CANCELLED')
     return c.m.digest(c.m.canonical([plan.pair,'sgp2',25200,sample,[r.key for r in rows]]))
 
 
@@ -299,8 +299,8 @@ def review_receipts(api,db,plan,log):
         counts = Counter(states.values())
         log.record('RECONCILED',verified=counts['exact'],unresolved=counts['absent'],
                    conflict=counts['conflict'])
-        print('Đọc lại biên nhận • khớp',counts['exact'],'• chưa thấy',counts['absent'],
-              '• xung đột',counts['conflict'],flush=True)
+        print('Receipt checks • exact matches',counts['exact'],'• missing',counts['absent'],
+              '• conflicts',counts['conflict'],flush=True)
         for r in group:
             sample, old = previous[r.key]
             if states[r.key] != 'exact':
@@ -315,7 +315,7 @@ def execute(api,db,plan,log, *, isolate=False, builder=payload):
     previous, ready, pending = review_receipts(api,db,plan,log)
     if pending:
         log.record('HELD',unresolved=pending)
-        print('Giữ riêng',pending,'bản ghi chưa rõ. Không gửi lại các bản ghi này.')
+        print('Holding',pending,'unresolved records. They will not be sent again.')
         c.require(isolate,'PREVIOUS_ATTEMPT')
         # Only new, independently qualified points may be proposed in the new scope.
         c.require(all(r.metric in ready for r in plan.rows if r.key not in previous),
@@ -337,13 +337,13 @@ def execute(api,db,plan,log, *, isolate=False, builder=payload):
             c.require(api.check([r])[r.key]=='absent','CONFLICT')
             send(api,db,plan,[r],approved,True,log,client,builder)
             ready.add(r.metric)
-            print('Đã xác minh mẫu SG',r.metric,'• ngày',c.day(r.ts),flush=True)
+            print('Sample verified on SG',r.metric,'• date',c.day(r.ts),flush=True)
     previous = receipts(db,plan)
     remaining = [r for r in plan.rows if r.metric in ready and r.key not in previous]
     if not remaining:
         return 3 if pending else 0
-    print('Đã xác minh mẫu trên SG. Kiểm tra trong ứng dụng trước khi tiếp tục.')
-    print('Từng lô sẽ được kiểm tra ngay trước khi gửi. Bỏ qua dữ liệu đã có và xung đột.')
+    print('Samples verified on SG. Check them in the app before continuing.')
+    print('Each batch will be checked just before upload. Existing and conflicting records will be skipped.')
     log.record('BULK_PROMPT',eligible=len(remaining))
     approved = approve(plan,remaining,False)
     verified = present = conflicts = 0
@@ -357,7 +357,7 @@ def execute(api,db,plan,log, *, isolate=False, builder=payload):
         if fresh:
             send(api,db,plan,fresh,approved,False,log,client,builder)
             verified += len(fresh)
-        print('Đã xác minh mới',verified,'• đã có',present,'• giữ lại',conflicts,flush=True)
+        print('Newly verified',verified,'• already present',present,'• held',conflicts,flush=True)
     log.record('FINISH',verified=verified,already_present=present,conflict=conflicts,unresolved=pending)
     return 3 if pending else 0
 
@@ -373,7 +373,7 @@ def sleep_guard():
                 if 'locked' not in str(error):
                     raise
                 if seconds == 0:
-                    print('Đang chờ lượt nhập giấc ngủ kết thúc...',flush=True)
+                    print('Waiting for the sleep import to finish...',flush=True)
                 time.sleep(5)
             else:
                 break
@@ -386,18 +386,18 @@ def sleep_guard():
 
 
 def main(paths,log, *, isolate=False, review=False):
-    password = getpass.getpass('Mật khẩu hai ZIP gốc: ').encode()
-    print('Đang kiểm tra ngoại tuyến toàn bộ dữ liệu...',flush=True)
+    password = getpass.getpass('Password for both original ZIPs: ').encode()
+    print('Checking all records offline...',flush=True)
     plan = prepare(paths,password)
     del password
-    print('Ứng viên',plan.total,'• bổ sung UTC+7',plan.assigned,'• xung đột nguồn',plan.conflicts,
-          '• đủ cấu trúc để đối chiếu',len(plan.rows))
+    print('Candidates',plan.total,'• assigned UTC+7',plan.assigned,'• source conflicts',plan.conflicts,
+          '• ready for comparison',len(plan.rows))
     log.record('ZIP_READY',candidates=plan.total,assigned_offsets=plan.assigned,
                missing_offsets=plan.missing,eligible=len(plan.rows),conflict=plan.conflicts)
     if not plan.rows:
         return 0
     with sleep_guard(), exclusive('sg-points.sqlite') as db:
-        print('Đang đăng nhập để kiểm tra SG. Chưa ghi dữ liệu.',flush=True)
+        print('Signing in to check SG. No records have been uploaded.',flush=True)
         receipts(db,plan)
         log.record('AUTH_START')
         session = cloud.authorize(plan.pilot['uid'])
@@ -408,14 +408,14 @@ def main(paths,log, *, isolate=False, review=False):
                 reader = PointReader(session,http,plan.pilot['uid'])
                 if review:
                     _, _, pending = review_receipts(reader,db,plan,log)
-                    print('Đã kiểm tra SG. Số chưa rõ',pending,'• không ghi lên SG.')
+                    print('SG review complete. Unresolved',pending,'• no uploads to SG.')
                     return 3 if pending else 0
                 result = execute(reader,db,plan,log,isolate=isolate)
             except (Exception,KeyboardInterrupt):
                 pending = db.execute("SELECT count(*) FROM attempts WHERE state='reserved'").fetchone()[0]
                 if pending:
                     log.record('NOT_VERIFIED',unresolved=pending)
-                    print('Chưa xác minh',pending,'bản ghi. Không tự gửi lại.')
+                    print('Unverified',pending,'records. No automatic retries.')
                 raise
             print('RESULT METRICS_OK' if result==0 else 'RESULT METRICS_HELD')
             return result

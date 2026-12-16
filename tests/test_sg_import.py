@@ -82,7 +82,7 @@ class ImportTests(unittest.TestCase):
         def post(url,**kw):
             self.fake.p = self.selection.plans[self.fake.posts]
             return original(url,**kw)
-        with ledger.exclusive('test.sqlite') as db, patch('builtins.input',return_value='NHAP 2'), \
+        with ledger.exclusive('test.sqlite') as db, patch('builtins.input',return_value='IMPORT 2'), \
              patch.object(self.fake,'post',side_effect=post):
             live.history(db,self.selection)
             self.assertEqual(live.transfer(self.scan(),self.selection,self.api,db,self.log),0)
@@ -93,7 +93,7 @@ class ImportTests(unittest.TestCase):
     def test_timeout_no_replay(self):
         self.fake.p = self.selection.plans[0]
         self.fake.timeout = True
-        with ledger.exclusive('test.sqlite') as db, patch('builtins.input',return_value='NHAP 2'):
+        with ledger.exclusive('test.sqlite') as db, patch('builtins.input',return_value='IMPORT 2'):
             live.history(db,self.selection)
             self.assertEqual(live.transfer(self.scan(),self.selection,self.api,db,self.log),3)
         with ledger.exclusive('test.sqlite') as db:
@@ -102,7 +102,7 @@ class ImportTests(unittest.TestCase):
         self.assertEqual(self.fake.posts,1)
 
     def test_interrupted_reservation(self):
-        with ledger.exclusive('test.sqlite') as db, patch('builtins.input',return_value='NHAP 2'), \
+        with ledger.exclusive('test.sqlite') as db, patch('builtins.input',return_value='IMPORT 2'), \
              patch.object(cloud.SG,'post_one',side_effect=KeyboardInterrupt):
             live.history(db,self.selection)
             with self.assertRaises(KeyboardInterrupt):

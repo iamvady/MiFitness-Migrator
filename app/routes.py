@@ -138,25 +138,25 @@ def export(folder,routes):
         name = f'route-{number:02}.gpx'
         with (folder/name).open('xb') as f:
             f.write(gpx(segments))
-        buttons.append(f'<option value="{number-1}">Buổi {number:02} · {day:%d/%m/%Y}</option>')
+        buttons.append(f'<option value="{number-1}">Workout {number:02} · {day:%Y-%m-%d}</option>')
         tracks.append(project(segments))
-    html = """<!doctype html><html lang="vi"><meta charset="utf-8">
+    html = """<!doctype html><html lang="en"><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'none'; base-uri 'none'">
-<title>Lộ trình Mi Fitness</title>
+<title>Mi Fitness routes</title>
 <style>
 body{background:#101b23;color:#ebf5fa;max-width:980px;margin:3vh auto;padding:0 4vw;font:16px system-ui}
 h1{font-size:clamp(24px,4vw,38px);margin-bottom:12px}p{color:#b5cbd6;line-height:1.6}
 nav{display:flex;flex-wrap:wrap;gap:8px;margin:20px 0}select,a,button{font:inherit;color:inherit;background:#223745;border-radius:10px;border:1px solid #3e5460;padding:9px 14px;cursor:pointer}
 a{color:#5be0cc;text-decoration:none}svg{display:block;width:100%;background:#142733;border:1px solid #33505a;border-radius:16px;touch-action:none;cursor:grab}
 small{letter-spacing:.14em;color:#65daca}b{color:#59dbc7}strong{color:#ffc460}
-</style><small>MI FITNESS  /  GPS NGOẠI TUYẾN</small><h1>Lộ trình tập luyện</h1>
-<nav><select id="list" aria-label="Buổi tập">OPTIONS</select><a id="file" download>Tải GPX</a>
-<button id="plus" aria-label="Phóng to">＋</button><button id="minus" aria-label="Thu nhỏ">−</button>
-<button id="reset">Vừa khung</button></nav>
-<svg id="view" viewBox="0 0 900 580" role="img" aria-label="Sơ đồ lộ trình GPS"></svg>
-<p><b>● Xuất phát</b>　<strong>■ Kết thúc</strong>　↑ Bắc　·　Kéo để di chuyển, cuộn để thu phóng.</p>
-<p>Sơ đồ dùng điểm GPS gốc, không có bản đồ đường phố. Các quãng mất tín hiệu trên một phút được tách riêng. Hãy giữ tệp này và GPX ở nơi riêng tư.</p>
+</style><small>MI FITNESS  /  OFFLINE GPS</small><h1>Workout routes</h1>
+<nav><select id="list" aria-label="Workout">OPTIONS</select><a id="file" download>Download GPX</a>
+<button id="plus" aria-label="Zoom in">＋</button><button id="minus" aria-label="Zoom out">−</button>
+<button id="reset">Fit to view</button></nav>
+<svg id="view" viewBox="0 0 900 580" role="img" aria-label="GPS route diagram"></svg>
+<p><b>● Start</b>　<strong>■ Finish</strong>　↑ North　·　Drag to pan and scroll to zoom.</p>
+<p>This offline diagram plots the original GPS points without a street map. Gaps longer than one minute separate route segments. Keep this page and the GPX files private.</p>
 <script>
 const tracks=TRACKS, view=document.getElementById('view'),list=document.getElementById('list')
 let scale=1,x=0,y=0,drag

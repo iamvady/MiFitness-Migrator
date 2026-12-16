@@ -73,9 +73,9 @@ def sleep_review(api,sessions,log):
     counts = Counter(cloud.target(api,p) for p in sessions)
     log.record('SLEEP_REVIEW',already_present=counts['EXACT'],conflict=counts['CONFLICT'],
                daily=counts['DAILY_PRESENT'],empty=counts['EMPTY'])
-    print('Giấc ngủ • đã có',counts['EXACT'],'• trùng hoặc xung đột',counts['CONFLICT'],
-          '• có báo cáo ngày',counts['DAILY_PRESENT'],'• trống trên SG',counts['EMPTY'])
-    print('Giữ nguyên các phiên cùng ngày hoặc chồng lấn. Không ghi giấc ngủ.',flush=True)
+    print('Sleep sessions • already present',counts['EXACT'],'• duplicates or conflicts',counts['CONFLICT'],
+          '• nearby daily reports',counts['DAILY_PRESENT'],'• empty SG windows',counts['EMPTY'])
+    print('Holding same-day and overlapping sessions. No sleep data will be uploaded.',flush=True)
     return len(sessions)-counts['EXACT']
 
 
@@ -151,19 +151,19 @@ def reconcile(api,db,plan,log,*,review):
     counts = Counter(states.values())
     log.record('RECONCILED',verified=counts['exact'],conflict=counts['conflict'],
                unresolved=counts['absent'],eligible=len(candidates))
-    print('Hai lượt đọc SG • đã có',counts['exact'],'• xung đột',counts['conflict'],
-          '• chưa thấy',counts['absent'],'• có thể duyệt mới',len(candidates),flush=True)
+    print('Two SG reads • already present',counts['exact'],'• conflicts',counts['conflict'],
+          '• missing',counts['absent'],'• eligible for new approval',len(candidates),flush=True)
     remaining = len(rows)-counts['exact']
     if review or not candidates:
         return remaining
-    print('Singapore sgp2 •',rows[0].metric,'• ngày',c.day(rows[0].ts),'• UTC+7')
-    print('Tối đa',len(candidates),'bản ghi, mỗi lô tối đa',SIZE,'• ngoài phạm vi',
-          plan.total-len(candidates),'• thiếu múi giờ trong lô 0.')
-    print('Lần gửi cũ chưa rõ kết quả. Vẫn có rủi ro trùng. Không có cách hoàn tác đã kiểm chứng.')
-    print('Giữ mọi biên nhận. Không ghi giấc ngủ, bài tập hay GPS.')
-    phrase = 'GUI MOI '+str(len(candidates))
+    print('Singapore sgp2 •',rows[0].metric,'• date',c.day(rows[0].ts),'• UTC+7')
+    print('Up to',len(candidates),'records • maximum batch size',SIZE,'• excluded',
+          plan.total-len(candidates),'• all time zones known.')
+    print('The previous request is unresolved. A new upload may create duplicates. There is no verified rollback.')
+    print('Keep all receipts. No sleep sessions, workouts or GPS files will be uploaded.')
+    phrase = 'RECOVER '+str(len(candidates))
     log.record('MANUAL_PROMPT',eligible=len(candidates))
-    c.require(input('Gõ '+phrase+' để duyệt các lô này, Enter để hủy: ').strip()==phrase,'CANCELLED')
+    c.require(input('Type '+phrase+' to approve these batches or press Enter to cancel: ').strip()==phrase,'CANCELLED')
     approval = c.m.digest(c.m.canonical(['manual','sgp2',plan.pair,25200,SIZE,
                                        [(r.key,r.content) for r in candidates]]))
     client = uuid4().hex
@@ -177,7 +177,7 @@ def reconcile(api,db,plan,log,*,review):
         if missing:
             manual(api,db,plan,missing,approval,log,client)
         remaining -= len(group)
-        print('Đã xác minh',i+len(group),'/',len(candidates),flush=True)
+        print('Verified',i+len(group),'/',len(candidates),flush=True)
     return remaining
 
 
@@ -186,16 +186,16 @@ def main(root,paths,log,*,review=False):
         c.require((batch_ledger.local_folder()/(name+'.sqlite')).is_file(),'BATCH_SCOPE')
     with batch_ledger.exclusive('sg-sleep.sqlite') as sleep_db, batch_ledger.exclusive('sg-points.sqlite') as db:
         while True:
-            pwd = getpass.getpass('KHÔI PHỤC • Mật khẩu hai ZIP (Enter để hủy): ').encode()
+            pwd = getpass.getpass('RECOVERY • Password for both ZIPs (Enter to cancel): ').encode()
             c.require(bool(pwd),'CANCELLED')
-            print('Kiểm tra ngoại tuyến và đối chiếu biên nhận...',flush=True)
+            print('Checking the archives offline and matching receipts...',flush=True)
             try:
                 plan = prepare(paths,pwd,sleep_db)
                 break
             except RuntimeError as error:
                 if not str(error).startswith('Bad password for file'):
                     raise
-                print('Sai mật khẩu ZIP. Kiểm tra bộ gõ và Caps Lock.')
+                print('Incorrect ZIP password. Check your keyboard layout and Caps Lock.')
             finally:
                 del pwd
         rows,_,_ = pending(db,plan.measurements)
@@ -216,9 +216,9 @@ def main(root,paths,log,*,review=False):
                 if isinstance(exc,c.Stop) and str(exc) in ('WRONG_ACCOUNT','WRONG_OWNER','REGION'):
                     raise
                 log.record('GPS_STOP',reason=str(exc) if isinstance(exc,c.Stop) else type(exc).__name__)
-                print('Chưa đọc được GPS China. Tiếp tục kiểm tra riêng dữ liệu Singapore.')
+                print('Could not read GPS data from China. Continuing with separate Singapore checks.')
             sleep = sleep_review(api,plan.sleep,log)
             unresolved = reconcile(api,db,plan.measurements,log,review=review)
             log.record('FINISH',unresolved=unresolved,policy_held=sleep)
-            print('Còn lại • chỉ số',unresolved,'• giấc ngủ',sleep)
+            print('Remaining • measurements',unresolved,'• sleep sessions',sleep)
             return 3 if unresolved or sleep else 0

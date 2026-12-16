@@ -45,11 +45,11 @@ def offline_batch(paths, pwd, log, args):
                         args.start, args.end, tuple(sorted(map(tuple,args.offset))))
     counts = batch.run(paths,pwd,scope=scope,resume=args.resume,simulate=args.simulate)
     log.record('BATCH_READY',**counts)
-    print('Đã bổ sung UTC+7 theo xác nhận cho',counts['assigned_offsets'],'bản ghi trong bản nháp.')
-    print('Ứng viên',counts['candidates'],'• đủ điều kiện mô phỏng',counts['eligible'],
-          '• giữ lại',counts['policy_held'],'• trong đó thiếu múi giờ',counts['missing_offsets'])
-    print('Đã có',counts['already_present'],'• xung đột',counts['conflict'],
-          '• chưa rõ',counts['unresolved'],'• xác minh giả lập',counts['verified'])
+    print('Applied the confirmed UTC+7 offset to',counts['assigned_offsets'],'draft records.')
+    print('Candidates',counts['candidates'],'• eligible for simulation',counts['eligible'],
+          '• held',counts['policy_held'],'• including missing time zones',counts['missing_offsets'])
+    print('Already present',counts['already_present'],'• conflicts',counts['conflict'],
+          '• unresolved',counts['unresolved'],'• verified in simulation',counts['verified'])
     if counts['incomplete'] or counts['unresolved']:
         print('RESULT BATCH_UNRESOLVED CLOUD=0')
         return 2
@@ -59,11 +59,11 @@ def offline_batch(paths, pwd, log, args):
 def plan(root,paths,log,resume):
     cn,sg=paths
     if resume:
-        print('Checkpoint SQLite chứa dữ liệu rõ. Chỉ giữ trên máy riêng.')
+        print('The SQLite checkpoint contains unencrypted health data. Keep it on a private device.')
     args=SimpleNamespace(cn=cn,sg=sg,db=root/'private'/'plan.sqlite' if resume else None,
                          chunk=1000,simulate=True,preview=None,preview_limit=1)
-    pwd=getpass.getpass('Mật khẩu hai ZIP gốc: ').encode()
-    print('Đang kiểm tra ngoại tuyến...',flush=True)
+    pwd=getpass.getpass('Password for both original ZIPs: ').encode()
+    print('Checking offline...',flush=True)
     report=c.m.run(args,pwd)
     c.require(not report['blocked_by_invalid_rows'],'INVALID_ROWS')
     counts=report['counts']
@@ -71,9 +71,9 @@ def plan(root,paths,log,resume):
     s=counts.get('sport',{}).get('candidate',0)
     sim=report['simulation']
     log.record('PLAN_READY',fitness=f,sport=s,simulated_batches=sim['new_local_batches']+sim['reused_local_batches'])
-    print('Ứng viên theo ZIP gốc • sức khỏe',f,'• bài tập',s,'• tổng',f+s)
-    print('Lô mô phỏng mới',sim['new_local_batches'],'• dùng lại',sim['reused_local_batches'])
-    print('ZIP gốc chưa phản ánh lần ghi thành công. Số ứng viên có thể bao gồm phiên đã nhập.')
+    print('Original ZIP candidates • health records',f,'• workouts',s,'• total',f+s)
+    print('New simulated batches',sim['new_local_batches'],'• reused',sim['reused_local_batches'])
+    print('The original ZIPs predate any uploads. Candidates may include records already imported.')
     print('RESULT PLAN_OK CLOUD=0')
     return 0
 
@@ -91,12 +91,12 @@ def main():
     choice.add_argument('--isolate',action='store_true')
     parser.add_argument('--part',choices=['all','sport','sleep','extra'],default='all')
     args=parser.parse_args()
-    if args.mode!='finish' and args.part!='all':parser.error('Chỉ dùng --part với finish')
-    if (args.mode not in ('route','routes','recover','finish','metrics') and args.review) or (args.isolate and args.mode!='metrics'):parser.error('Kiểm tra lại tùy chọn cho chế độ đã chọn')
+    if args.mode!='finish' and args.part!='all':parser.error('Use --part only with finish')
+    if (args.mode not in ('route','routes','recover','finish','metrics') and args.review) or (args.isolate and args.mode!='metrics'):parser.error('Check which options are available for this command')
     if args.resume and args.mode not in ('plan','batch'):parser.error('--resume requires plan or batch')
     if args.mode!='batch' and (args.simulate or args.group or args.offset or
                                args.start!=946684800 or args.end!=4102444800):
-        parser.error('Các tùy chọn này chỉ dùng cho batch')
+        parser.error('These options require the batch command')
     logging.disable(logging.CRITICAL)
     if args.mode in ('test','plan','batch','remainder'):sys.addaudithook(local_only)
     try:log=RunLog(ROOT/'logs',args.mode)
@@ -136,14 +136,14 @@ def main():
             return sg_import.main(paths,log,write=args.mode=='import')
         if args.mode=='batch':
             paths=batch_inputs(ROOT)
-            print('Ngoại tuyến • chỉ so với ZIP SG và dữ liệu mô phỏng.')
-            pwd=getpass.getpass('Mật khẩu hai ZIP gốc: ').encode()
+            print('Offline mode • comparing only with the SG export and simulated data.')
+            pwd=getpass.getpass('Password for both original ZIPs: ').encode()
             return offline_batch(paths,pwd,log,args)
         paths=find_inputs(ROOT)
         if args.mode=='plan':return plan(ROOT,paths,log,args.resume)
-        print('Chế độ ghi thật 1 phiên ngủ. Đã thấy phiên trong app thì không cần chạy lại.')
+        print('Live upload of one sleep session. If the session is already visible in the app, skip this command.')
         log.record('PILOT_PROMPT')
-        if input('Chỉ gõ PILOT nếu muốn chạy luồng ghi thật. Enter để hủy: ').strip()!='PILOT':
+        if input('Type PILOT to start the live upload workflow or press Enter to cancel: ').strip()!='PILOT':
             log.record('CANCELLED')
             return 2
         import cloud
@@ -164,15 +164,15 @@ def main():
             reason = reason if reason in REASONS else 'OTHER'
             log.record('STOP',stage='SG' if args.mode in ('route','routes','recover','compare','import','metrics','finish') else 'LOCAL',
                        reason=reason,source_line=location)
-            print('Dòng mã kiểm tra',location)
+            print('Check failed at source line',location)
             if reason in ('PREVIOUS_ATTEMPT','PILOT_MISSING'):
-                print('Dừng để kiểm tra trạng thái SG. Không xóa tệp bảo vệ hay gửi lại.')
+                print('Stopped to verify SG state. Keep protection files and do not repeat the upload.')
         else:
             log.record('STOP',stage='LOCAL',reason=reason)
         if reason=='BATCH_INPUT':
-            print('Đặt hai ZIP gốc giữ nguyên tên trong data/input/.')
+            print('Place both original ZIPs in data/input/ without renaming them.')
         if reason in ('select_zip_paths','INPUT_FOLDER'):
-            print('Đặt đúng 2 ZIP gốc cùng trong private/ hoặc cạnh run.py.')
+            print('Place exactly two original ZIPs together in private/ or next to run.py.')
         print('RESULT STOP LOCAL',reason)
         return 2
     finally:log.close()

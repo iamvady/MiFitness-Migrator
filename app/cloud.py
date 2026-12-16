@@ -39,7 +39,7 @@ def show_qr(url,unused):
     code=qrcode.QRCode(error_correction=qrcode.constants.ERROR_CORRECT_L,border=4)
     code.add_data(url)
     code.make(fit=True)
-    print('Quét QR bằng Máy quét trong Tài khoản Xiaomi. Đang tự chờ phản hồi.',flush=True)
+    print('Scan the QR code with the Xiaomi Account scanner. Waiting for confirmation.',flush=True)
     code.print_ascii(out=sys.stdout,invert=True)
 
 def login_error(e):
@@ -53,7 +53,7 @@ def authorize(uid):
     try:
         import tkinter
     except ImportError:
-        input('Mở máy quét trên điện thoại rồi nhấn Enter để tạo mã: ')
+        input('Open the scanner on your phone, then press Enter to generate a code: ')
         return login(uid)
     try:return auth_window(login,uid,login_error,Stop)
     except tkinter.TclError:raise Stop('TK_DISPLAY')
@@ -203,7 +203,7 @@ def run_once(api,p,folder,log=None):
     except Exception:
         ack='UNCERTAIN'
     note({'ACK':'POST_ACK','UNCONFIRMED':'POST_UNCONFIRMED'}.get(ack,'POST_OTHER'))
-    print('Phản hồi gửi',ack,'• Đang đọc lại từ SG, không tự gửi lại.',flush=True)
+    print('Upload response',ack,'• Checking SG. The upload will not be repeated.',flush=True)
     state='UNREADABLE'
     for wait in (2,6,12):
         time.sleep(wait)
@@ -223,12 +223,12 @@ def local_state():
 def main(paths,log):
     logging.disable(logging.CRITICAL)
     stage='ZIP'
-    print('Mi Fitness 0.6.1  •  GHI THẬT MỘT PHIÊN NGỦ VÀO XIAOMI SG')
+    print('Mi Fitness 0.6.1  •  LIVE UPLOAD OF ONE SLEEP SESSION TO XIAOMI SG')
     try:
         require(sys.stdin.isatty() and sys.stdout.isatty(),'LOCAL_CONSOLE')
         cn,sg=paths
-        pw=getpass.getpass('Mật khẩu ZIP gốc (không nhập mật khẩu Xiaomi): ').encode()
-        print('Đang đọc hai ZIP. QR chưa được tạo. Bạn có thể mở sẵn Máy quét trong Tài khoản Xiaomi.',flush=True)
+        pw=getpass.getpass('Original ZIP password (never enter your Xiaomi password): ').encode()
+        print('Reading both ZIPs. Open the Xiaomi Account scanner while you wait for the QR code.',flush=True)
         p=c.inspect_pair(cn,sg,pw)
         with c.m.openzip(sg,pw) as archive:
             check=c.snapshot(p,archive)
@@ -236,11 +236,11 @@ def main(paths,log):
         del pw
         log.record("ZIP_READY")
         folder=local_state()
-        print('Ngày thức dậy tại Việt Nam',c.day(p['b']).strftime('%d/%m/%Y'))
-        print('Công cụ bên thứ ba. Chỉ đăng nhập nếu bạn đồng ý gửi dữ liệu mẫu này đến Xiaomi SG.')
-        print('Khi xác nhận QR Xiaomi, công cụ sẽ kiểm tra đúng tài khoản và dữ liệu SG.')
-        print('Nếu chưa có trên SG, công cụ sẽ tự gửi đúng 1 phiên ngủ thật. Có thể không hoàn tác được.')
-        print('Đóng cửa sổ trước khi quét để hủy. Không gửi QR hoặc mật khẩu cho bất kỳ ai.')
+        print('Wake date in Vietnam',c.day(p['b']).strftime('%Y-%m-%d'))
+        print('This is a third-party tool. Sign in only if you agree to send this sample to Xiaomi SG.')
+        print('After QR confirmation, the tool checks your account and SG records.')
+        print('If the session is missing and the checks pass, one sleep session will be uploaded automatically. There is no verified rollback.')
+        print('Close the window before scanning to cancel. Never share your QR code or password.')
         stage='QR'
         log.record('AUTH_START')
         session=authorize(p['uid'])
@@ -248,7 +248,7 @@ def main(paths,log):
         stage='SG'
         with requests.Session() as http:
             http.trust_env=False
-            print('Đang đối chiếu mốc SG và phiên ngủ...',flush=True)
+            print('Checking SG markers and the sleep session...',flush=True)
             result=run_once(SG(session,http),p,folder,log)
         print('RESULT',result)
         return 0 if result.startswith(('ALREADY_PRESENT','VERIFIED_RAW')) else 3

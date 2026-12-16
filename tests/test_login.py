@@ -72,7 +72,7 @@ class LoginTests(unittest.TestCase):
         root.destroy.side_effect=done.set
         def mainloop():
             self.assertFalse(called.is_set())
-            actions['Tạo mã QR']()
+            actions['Create QR code']()
             for _ in range(25):
                 if done.is_set():break
                 time.sleep(0.005)

@@ -182,12 +182,12 @@ def prepare(paths,pwd):
 
 
 def preview(paths,log):
-    pwd = getpass.getpass('Mật khẩu hai ZIP gốc: ').encode()
-    print('Đang kiểm tra ngoại tuyến. Không đăng nhập hay gửi dữ liệu.',flush=True)
+    pwd = getpass.getpass('Password for both original ZIPs: ').encode()
+    print('Running offline checks. No sign-in or uploads.',flush=True)
     plan = prepare(paths,pwd)
     for family,counts in plan.stats.items():
         log.record('SHAPE_'+family.upper(),**counts)
-    print('Đủ điều kiện đối chiếu bài tập',len(plan.sport),'• phiên ngủ',len(plan.sleep),
-          '• chỉ số cần phân loại',len(plan.points))
+    print('Workouts ready for comparison',len(plan.sport),'• sleep sessions',len(plan.sleep),
+          '• measurements to classify',len(plan.points))
     print('RESULT REVIEW_OK CLOUD=0')
     return 0

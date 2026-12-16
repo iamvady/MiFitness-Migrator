@@ -74,7 +74,7 @@ class ReadTransport(gps.Transport):
                     raise
                 self.left -= 1
                 self.log.record('GPS_RECONNECT')
-                print('Kết nối bị ngắt. Đọc lại sau',delay,'giây. Không gửi lại tệp.',flush=True)
+                print('Connection lost. Reading again in',delay,'seconds. The file will not be sent again.',flush=True)
                 time.sleep(delay)
 
 
@@ -184,15 +184,15 @@ def verify(sg,db,row,digest,log,*,fresh=False,extra=False):
                     WHERE workout=? AND summary=? AND content=? AND state='verified'""",
                     (row.key,row.content,digest)).fetchone(),'BATCH_SCOPE')
         log.record('GPS_VERIFIED',verified=1)
-        print('Đã đọc lại đúng toàn bộ tệp GPS từ SG. Bài tập vẫn khớp bản gốc.')
+        print('GPS file verified against a fresh SG download. The workout still matches the original.')
         return 0
     log.record('NOT_VERIFIED',unresolved=1)
-    print('Chưa xác minh được tệp GPS. Giữ nguyên biên nhận, không tự gửi lại.')
+    print('Could not verify the GPS file. Keep the receipt. No automatic retry.')
     return 3
 
 
 def display(row):
-    print('Bài tập ngày',datetime.fromtimestamp(row.ts,c.LOCAL).strftime('%d/%m/%Y lúc %H:%M'),
+    print('Workout on',datetime.fromtimestamp(row.ts,c.LOCAL).strftime('%Y-%m-%d at %H:%M'),
           '• UTC+7',flush=True)
 
 
@@ -216,7 +216,7 @@ def execute(plan,api,cn,sg,db,log,*,review):
         pair,key,summary,digest = prior
         row = next((r for r in plan.rows if r.key==key),None)
         c.require(pair==plan.pair and row and row.content==summary,'BATCH_SCOPE')
-        print('Đã có biên nhận GPS. Chỉ kiểm tra lại SG.')
+        print('A GPS receipt already exists. Checking SG in read-only mode.')
         display(row)
         return verify(sg,db,row,digest,log)
     for row in plan.rows:
@@ -242,13 +242,13 @@ def execute(plan,api,cn,sg,db,log,*,review):
         log.record('GPS_READY',eligible=1)
         display(row)
         if review:
-            print('Đã xác nhận SG thiếu tệp. Chỉ kiểm tra, không gửi dữ liệu.')
+            print('SG has no file for this workout. Review only. No upload.')
             return 0
-        print('China c3 → Singapore sgp2 • đúng 1 tệp GPS gốc, gồm vị trí và thời gian.')
-        print('Giữ nguyên tóm tắt. Loại trừ',len(plan.rows)-1,'bài tập còn lại và mọi chỉ số.')
-        print('Không có cách hoàn tác đã kiểm chứng. Chỉ duyệt nếu bạn cho phép đồng bộ GPS lên cloud.')
+        print('China c3 → Singapore sgp2 • one original GPS file with locations and timestamps.')
+        print('The workout summary will stay unchanged. Excluding',len(plan.rows)-1,'other workouts and all measurements.')
+        print('There is no verified rollback. Proceed only if you agree to store GPS data in the cloud.')
         log.record('GPS_PROMPT',eligible=1)
-        c.require(input('Gõ GPS 1 để gửi tệp này, Enter để hủy: ').strip()=='GPS 1','CANCELLED')
+        c.require(input('Type GPS 1 to upload this file or press Enter to cancel: ').strip()=='GPS 1','CANCELLED')
         markers(api,plan)
         c.require(cn.check(row)=='exact' and sg.check(row)=='exact','CONFLICT')
         check = lookup(sg,ref)
@@ -260,7 +260,7 @@ def execute(plan,api,cn,sg,db,log,*,review):
                        (plan.pair,row.key,row.content,digest,approval))
         return transmit(sg,db,row,digest,check,plain,log,extra=False)
     log.record('GPS_READY',eligible=0)
-    print('Không tìm thấy lộ trình đủ điều kiện. Chưa gửi tệp.')
+    print('No eligible route found. No file was sent.')
     return 3
 
 
@@ -349,15 +349,15 @@ def collect(plan,cn,sg,seen,log):
 
 
 def approve(plan,ready,log):
-    print('China c3 → Singapore sgp2 • tệp GPS gốc, gồm vị trí và thời gian • UTC+7')
+    print('China c3 → Singapore sgp2 • original GPS files with locations and timestamps • UTC+7')
     for item in ready:
         display(item.row)
-    print('Tối đa',len(ready),'lộ trình • loại trừ',len(plan.rows)-len(ready),
-          'bài tập • thiếu múi giờ trong lô 0.')
-    print('Giữ nguyên bài tập, lộ trình đã có và các chỉ số. Không có cách hoàn tác đã kiểm chứng.')
+    print('Up to',len(ready),'routes • excluded',len(plan.rows)-len(ready),
+          'workouts • all time zones known.')
+    print('Workouts, existing routes and measurements will stay unchanged. There is no verified rollback.')
     phrase = 'GPS '+str(len(ready))
     log.record('GPS_PROMPT',eligible=len(ready))
-    c.require(input('Gõ '+phrase+' để duyệt các tệp trên, Enter để hủy: ').strip()==phrase,'CANCELLED')
+    c.require(input('Type '+phrase+' to approve these files or press Enter to cancel: ').strip()==phrase,'CANCELLED')
     return c.m.digest(c.m.canonical(['routes',plan.pair,'sgp2',25200,
         [(a.row.key,a.row.content,a.digest) for a in ready]]))
 
@@ -367,12 +367,12 @@ def execute_batch(plan,api,cn,sg,db,log,*,review):
     markers(api,plan)
     log.record('MARKERS_OK')
     seen = receipts(plan,db,sg,log)
-    print('Đã đối chiếu lại',len(seen),'lộ trình có biên nhận.',flush=True)
+    print('Rechecked',len(seen),'routes with receipts.',flush=True)
     if len(seen)==LIMIT+1:
         log.record('FINISH',already_present=len(seen),verified=0)
         return 0
     ready,present,conflicts = collect(plan,cn,sg,seen,log)
-    print('Có thể gửi',len(ready),'• đã có',present+len(seen),'• giữ lại',conflicts,flush=True)
+    print('Ready to upload',len(ready),'• already present',present+len(seen),'• held',conflicts,flush=True)
     if review or not ready:
         return 3 if conflicts else 0
     approval = approve(plan,ready,log)
@@ -395,7 +395,7 @@ def execute_batch(plan,api,cn,sg,db,log,*,review):
         if transmit(sg,db,row,item.digest,check,item.plain,log,extra=True):
             return 3
         verified += 1
-        print('Đã xác minh mới',verified,'• tổng',verified+present+len(seen),flush=True)
+        print('Newly verified',verified,'• total',verified+present+len(seen),flush=True)
     log.record('FINISH',verified=verified,already_present=present+len(seen),conflict=conflicts)
     return 3 if conflicts else 0
 
@@ -404,16 +404,16 @@ def main(paths,log,*,review=False,multiple=False):
     if multiple:
         c.require((batch_ledger.local_folder()/LEDGER).is_file(),'PILOT_MISSING')
     while True:
-        pwd = getpass.getpass('GPS • Mật khẩu hai ZIP gốc (Enter để hủy): ').encode()
+        pwd = getpass.getpass('GPS • Password for both original ZIPs (Enter to cancel): ').encode()
         c.require(bool(pwd),'CANCELLED')
-        print('Đang kiểm tra ZIP và biên nhận bài tập...',flush=True)
+        print('Checking ZIPs and workout receipts...',flush=True)
         try:
             plan = prepare(paths,pwd)
             break
         except RuntimeError as exc:
             if not str(exc).startswith('Bad password for file'):
                 raise
-            print('Sai mật khẩu ZIP. Kiểm tra lại bộ gõ và Caps Lock.')
+            print('Incorrect ZIP password. Check your keyboard layout and Caps Lock.')
         finally:
             del pwd
     log.record('ZIP_READY',sport=len(plan.rows))

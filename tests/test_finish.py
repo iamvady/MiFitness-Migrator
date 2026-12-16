@@ -70,7 +70,7 @@ class Finish(unittest.TestCase):
             w.migrate(self.plan,self.reader,db,self.log)
 
     def test_sport_summary_and_resume(self):
-        self.run_sport('TAP MAU 1','TAP 1')
+        self.run_sport('WORKOUT SAMPLE 1','WORKOUT 1')
         self.run_sport()
         self.assertEqual(self.api.posts,2)
         self.assertEqual(len(self.api.sports),2)
@@ -84,15 +84,15 @@ class Finish(unittest.TestCase):
 
     def test_cancel_after_sample(self):
         with self.assertRaises(t.c.Stop):
-            self.run_sport('TAP MAU 1','')
+            self.run_sport('WORKOUT SAMPLE 1','')
         self.assertEqual(self.api.posts,1)
-        self.run_sport('TAP 1')
+        self.run_sport('WORKOUT 1')
         self.assertEqual(self.api.posts,2)
 
     def test_sport_failed_sample_never_repeated(self):
         self.api.fail = True
         with self.assertRaises(t.c.Stop):
-            self.run_sport('TAP MAU 1')
+            self.run_sport('WORKOUT SAMPLE 1')
         with self.assertRaises(t.c.Stop):
             self.run_sport()
         self.assertEqual(self.api.posts,1)
@@ -129,7 +129,7 @@ class Finish(unittest.TestCase):
                                    Value='{"bpm":5}')),uid='demo',sid='band') for i in (3,2,1)]
         extra = f.selection(self.plan)
         api = f.ExtraReader(t.session(),self.api,'demo')
-        for answers in (['MAU 1','NHAP 2'],[]):
+        for answers in (['SAMPLE 1','IMPORT 2'],[]):
             with batch_ledger.exclusive('extra.sqlite') as db,patch('builtins.input',side_effect=answers):
                 self.assertEqual(f.points.execute(api,db,extra,self.log,builder=f.build),0)
         self.assertEqual(self.api.posts,2)
@@ -156,7 +156,7 @@ class Finish(unittest.TestCase):
              patch.object(f.sg_import,'old_receipt',return_value=self.root/'old.lock'):
             f.sleep_phase(self.plan,api,self.log,True)
             self.assertEqual(server.posts,0)
-            with patch('builtins.input',return_value='NHAP 1'):
+            with patch('builtins.input',return_value='IMPORT 1'):
                 f.sleep_phase(self.plan,api,self.log,False)
             f.sleep_phase(self.plan,api,self.log,False)
         self.assertEqual(server.posts,1)
@@ -200,7 +200,7 @@ class Finish(unittest.TestCase):
         other = replace(record(dict(metric(T-1,key='resting_heart_rate'),Value='{"bpm":1}')),
                         uid='demo',sid='band')
         api = f.ExtraReader(t.session(),self.api,'demo')
-        for rows,answers in [([other],['MAU 1']),(events+[other],['MAU 1','NHAP 1']),
+        for rows,answers in [([other],['SAMPLE 1']),(events+[other],['SAMPLE 1','IMPORT 1']),
                              (events+[other],[])]:
             self.plan.points=rows
             with batch_ledger.exclusive('expand.sqlite') as db,patch('builtins.input',side_effect=answers):

@@ -134,25 +134,25 @@ def sleep_phase(plan,api,log,review):
 
 def main(paths,log,*,review=False,part='all'):
     while True:
-        pwd = getpass.getpass('Mật khẩu hai ZIP gốc (Enter để hủy): ').encode()
+        pwd = getpass.getpass('Password for both original ZIPs (Enter to cancel): ').encode()
         c.require(bool(pwd),'CANCELLED')
-        print('Kiểm tra tệp và loại các bản ghi đã có biên nhận...',flush=True)
+        print('Checking archives and excluding records with receipts...',flush=True)
         try:
             plan = remainder.prepare(paths,pwd)
             break
         except RuntimeError as error:
             if not str(error).startswith('Bad password for file'):
                 raise
-            print('Mật khẩu ZIP chưa đúng. Kiểm tra bộ gõ tiếng Việt và Caps Lock.')
+            print('Incorrect ZIP password. Check your keyboard layout and Caps Lock.')
         finally:
             del pwd
     extra = selection(plan)
-    print('Cần đối chiếu • bài tập',len(plan.sport),'• phiên ngủ',len(plan.sleep),
-          '• chỉ số',len(extra.rows))
+    print('To compare • workouts',len(plan.sport),'• sleep sessions',len(plan.sleep),
+          '• measurements',len(extra.rows))
     log.record('ZIP_READY',sport=len(plan.sport),fitness=len(extra.rows),
                eligible=len(plan.sleep),policy_held=len(plan.points)-len(extra.rows))
     if review:
-        print('Chỉ đọc SG. Không gửi dữ liệu để nhập.')
+        print('Read-only SG comparison. No data will be uploaded.')
     with points.sleep_guard(), cloud.requests.Session() as http:
         http.trust_env = False
         log.record('AUTH_START')
